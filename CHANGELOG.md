@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/TightknitAI/storybook-addon-slack-block-kit/compare/storybook-addon-slack-block-kit-v0.1.3...storybook-addon-slack-block-kit-v0.1.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **security:** floor undici 8.x at 8.14.1 ([ede6a8b](https://github.com/TightknitAI/storybook-addon-slack-block-kit/commit/ede6a8b53886bd7769da8ccde68ef8d1e6d03dbb))
+* **security:** floor undici 8.x at 8.14.1 ([3f1508a](https://github.com/TightknitAI/storybook-addon-slack-block-kit/commit/3f1508a687b31be49c1a1ce32507721eca8c87c9))
+
 ## [0.1.3](https://github.com/TightknitAI/storybook-addon-slack-block-kit/compare/storybook-addon-slack-block-kit-v0.1.2...storybook-addon-slack-block-kit-v0.1.3) (2026-11-08)
 
 
