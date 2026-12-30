@@ -186,7 +186,7 @@ expect(valid).toBe(true);
 
 ## URL safety
 
-Slack sanitizes URLs server-side before it renders a message. `slack-blocks-to-jsx` doesn't, so the addon does it here: every URL in a payload is checked against an `http` / `https` / `mailto` allowlist before render, and anything else — `javascript:`, `data:`, `vbscript:`, custom app schemes — is dropped.
+Slack sanitizes URLs server-side before it renders a message. `slack-blocks-to-jsx` doesn't, so the addon does it here: every URL in a payload is checked against an `http` / `https` / `mailto` allowlist before render, and anything else — `javascript:`, `data:`, `vbscript:`, custom app schemes — is dropped. A video block's `iframeProps` (not a Slack field) is dropped too, since its `srcDoc` could run script in your Storybook.
 
 This matters when a story renders blocks it didn't author: a design system previewing real messages, a docs page rendering user-submitted payloads, a fixture pulled from a Slack export. Without the check a `rich_text` link with `url: "javascript:…"` reaches the DOM verbatim on React 18 (React 19 blocks that particular scheme itself; `data:` gets through on both).
 

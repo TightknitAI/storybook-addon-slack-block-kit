@@ -67,10 +67,19 @@ export function isSafeUrl(url: string): boolean {
   return SAFE_SCHEMES.has(value.slice(0, colon).toLowerCase());
 }
 
+/**
+ * Non-Slack fields the library spreads onto a DOM element. Older versions
+ * put the video block's `iframeProps` on the `<iframe>` unfiltered, so an
+ * `srcDoc` in there runs script in the page's origin without any URL for
+ * the allowlist to catch.
+ */
+const PROP_BAG_KEYS = new Set(['iframeProps']);
+
 export interface SanitizedBlocks {
   /**
-   * The payload with every unsafe URL field removed. Referentially equal
-   * to the input when there was nothing to strip.
+   * The payload with every unsafe URL field and every `iframeProps`
+   * removed. Referentially equal to the input when there was nothing to
+   * strip.
    */
   blocks: Block[];
   /** Every URL that was stripped, in payload order. Empty when clean. */
@@ -90,27 +99,37 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-function sanitizeValue(value: unknown, removed: string[]): unknown {
-  if (Array.isArray(value)) return value.map((entry) => sanitizeValue(entry, removed));
+interface Stripped {
+  urls: string[];
+  propBags: number;
+}
+
+function sanitizeValue(value: unknown, stripped: Stripped): unknown {
+  if (Array.isArray(value)) return value.map((entry) => sanitizeValue(entry, stripped));
   if (!isPlainObject(value)) return value;
 
   const out: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
+    if (PROP_BAG_KEYS.has(key)) {
+      stripped.propBags += 1;
+      continue;
+    }
     // Drop the key rather than blanking it: an absent `image_url` renders
     // as a missing image, where `image_url: ''` resolves against the
     // Storybook origin and fires a bogus request.
     if (typeof entry === 'string' && isUrlKey(key) && !isSafeUrl(entry)) {
-      removed.push(entry);
+      stripped.urls.push(entry);
       continue;
     }
-    out[key] = sanitizeValue(entry, removed);
+    out[key] = sanitizeValue(entry, stripped);
   }
   return out;
 }
 
 /**
  * Strips every URL field with an unsafe scheme from a Block Kit payload,
- * returning a copy plus the list of what was removed.
+ * along with any `iframeProps`, returning a copy plus the list of URLs
+ * that were removed.
  *
  * This covers URLs that live in their own field. Links parsed out of
  * mrkdwn text — Slack's `<url|label>` syntax, markdown `[label](url)`,
@@ -119,7 +138,8 @@ function sanitizeValue(value: unknown, removed: string[]): unknown {
  * time by the `link` hook the renderer installs.
  */
 export function sanitizeBlockUrls(blocks: Block[]): SanitizedBlocks {
-  const removed: string[] = [];
-  const sanitized = sanitizeValue(blocks, removed) as Block[];
-  return { blocks: removed.length === 0 ? blocks : sanitized, removed };
+  const stripped: Stripped = { urls: [], propBags: 0 };
+  const sanitized = sanitizeValue(blocks, stripped) as Block[];
+  const clean = stripped.urls.length === 0 && stripped.propBags === 0;
+  return { blocks: clean ? blocks : sanitized, removed: stripped.urls };
 }

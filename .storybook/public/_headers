@@ -1,0 +1,6 @@
+# Only the Storybook manager on this same origin may frame the preview or
+# hold a window handle to it.
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  Cross-Origin-Opener-Policy: same-origin

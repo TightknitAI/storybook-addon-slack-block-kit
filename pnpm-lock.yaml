@@ -19,7 +19,7 @@ importers:
         specifier: 0.1.25
         version: 0.1.25
       slack-blocks-to-jsx:
-        specifier: ^1.0.4
+        specifier: ^1.6.2
         version: 1.7.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@biomejs/biome':

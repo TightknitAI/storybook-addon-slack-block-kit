@@ -18,6 +18,8 @@ const config: StorybookConfig = {
   // preprocessor. See AGENTS.md → "Known risks → MDX preprocessor".
   // stories/DocBlock.mdx is preserved as a reference for the public API.
   stories: ['../stories/**/*.stories.@(ts|tsx)'],
+  // Holds `_headers`, the response headers Cloudflare sends for the hosted demo.
+  staticDirs: ['./public'],
   addons: ['@storybook/addon-docs', './local-preset.ts'],
   // `react-docgen` parses source on its own; `react-docgen-typescript` needs
   // the TypeScript compiler API, which TypeScript 7 no longer ships.
