@@ -115,6 +115,24 @@ describe('sanitizeBlockUrls', () => {
     expect(JSON.stringify(safe)).not.toContain('javascript:');
   });
 
+  it('drops iframeProps, so a video block cannot carry its own srcDoc', () => {
+    const video = {
+      type: 'video',
+      alt_text: 'v',
+      title: { type: 'plain_text', text: 'v' },
+      video_url: 'https://example.com/embed/1'
+    };
+    const blocks = [
+      { ...video, iframeProps: { srcDoc: '<script>top.pwned = 1</script>' } },
+      { type: 'container', child_blocks: [{ ...video, iframeProps: { srcdoc: '<script></script>' } }] }
+    ] as unknown as Block[];
+
+    const { blocks: safe, removed } = sanitizeBlockUrls(blocks);
+
+    expect(safe).toEqual([video, { type: 'container', child_blocks: [video] }]);
+    expect(removed).toEqual([]);
+  });
+
   it('keeps sibling fields and non-URL strings that merely look odd', () => {
     const blocks = [
       {
